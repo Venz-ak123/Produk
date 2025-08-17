@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RenzyXit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(-45deg, #0a0a23, #1a1a3a, #00d4ff, #0066ff, #000428);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #000428, #004e92, #001a2e, #0066ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: all 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-animation {
+            text-align: center;
+        }
+
+        .loading-logo {
+            width: 100px;
+            height: 100px;
+            border: 4px solid #00d4ff;
+            border-top: 4px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+            position: relative;
+            box-shadow: 0 0 20px #00d4ff;
+        }
+
+        .loading-logo::before {
+            content: '🎮';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00d4ff;
+            animation: pulse 2s infinite;
+            text-shadow: 0 0 20px #00d4ff;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: -280px;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(0, 4, 40, 0.95);
+            backdrop-filter: blur(10px);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            border-right: 2px solid #00d4ff;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            background: linear-gradient(45deg, #00d4ff, #0066ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 0 20px #00d4ff;
+            animation: neonPulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes neonPulse {
+            from { box-shadow: 0 0 20px #00d4ff; }
+            to { box-shadow: 0 0 30px #00d4ff, 0 0 40px #0066ff; }
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00d4ff;
+            text-shadow: 0 0 10px #00d4ff;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid #00d4ff;
+            color: #00d4ff;
+            text-shadow: 0 0 10px #00d4ff;
+            box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        /* Menu Toggle */
+        .menu-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: linear-gradient(45deg, #00d4ff, #0066ff);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 18px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .menu-toggle:hover {
+            background: linear-gradient(45deg, #0066ff, #00d4ff);
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.8);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 0;
+            min-height: 100vh;
+            padding: 80px 20px 20px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .page {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Page */
+        .hero {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #00d4ff, #0066ff, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleGlow 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.8);
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(0, 102, 255, 0.8)); }
+        }
+
+        .ff-logo {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            background: linear-gradient(45deg, #00d4ff, #0066ff, #000428);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.6), inset 0 0 20px rgba(0, 102, 255, 0.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .product-card {
+            background: rgba(0, 20, 60, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.4);
+            border-color: #00d4ff;
+        }
+
+        .product-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #00d4ff;
+            text-shadow: 0 0 10px #00d4ff;
+        }
+
+        .product-price {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #fff;
+        }
+
+        .discount-price {
+            text-decoration: line-through;
+            color: #ff6b6b;
+            margin-right: 10px;
+        }
+
+        .buy-btn {
+            background: linear-gradient(45deg, #00d4ff, #0066ff);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .buy-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.6);
+            background: linear-gradient(45deg, #0066ff, #00d4ff);
+        }
+
+        /* Features List */
+        .features-list {
+            background: rgba(0, 20, 60, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .feature-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #00d4ff;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.1);
+        }
+
+        .feature-item:hover {
+            background: rgba(0, 212, 255, 0.2);
+            transform: translateX(10px);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Forms */
+        .form-container {
+            background: rgba(0, 20, 60, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            margin: 0 auto;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00d4ff;
+            font-weight: bold;
+            text-shadow: 0 0 5px #00d4ff;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0, 212, 255, 0.5);
+            border-radius: 10px;
+            background: rgba(0, 20, 60, 0.5);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            outline: none;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Testimonial Feed */
+        .testimonial-feed {
+            max-width: 400px;
+            margin: 0 auto;
+            height: 70vh;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+        }
+
+        .testimonial-item {
+            background: rgba(0, 20, 60, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 300px;
+            scroll-snap-align: start;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
+        }
+
+        .testimonial-video {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, rgba(0, 20, 60, 0.8), rgba(0, 102, 255, 0.3));
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00d4ff;
+            font-size: 48px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        /* Rating System */
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .star {
+            font-size: 30px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #ffd700;
+        }
+
+        /* Success Message */
+        .success-message {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid #00d4ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+            text-shadow: 0 0 5px #00d4ff;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .ff-logo {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .main-content {
+                padding: 60px 15px 15px;
+            }
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-animation">
+            <div class="loading-logo"></div>
+            <div class="loading-text">Loading XIT...</div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Menu Toggle -->
+    <button class="menu-toggle" id="menuToggle">☰</button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">🎮</div>
+            <div class="sidebar-title">XIT ANDROID</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="home"> Home</a>
+            <a href="#" class="nav-item" data-page="products"> Produk</a>
+            <a href="#" class="nav-item" data-page="features"> Fitur</a>
+            <a href="#" class="nav-item" data-page="redeem"> Redeem Code</a>
+            <a href="#" class="nav-item" data-page="checkout">Checkout</a>
+            <a href="#" class="nav-item" data-page="testimonial">Testimoni</a>
+            <a href="#" class="nav-item" data-page="rating"> Rating</a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Home Page -->
+        <div class="page active" id="home">
+            <div class="hero">
+                <h1>XIT ANDROID REGEDIT MOBILE</h1>
+                <div class="ff-logo">🔥</div>
+                <p style="font-size: 18px; margin-top: 20px;">BestProduk in Indonesia!</p>
+            </div>
+        </div>
+
+        <!-- Products Page -->
+        <div class="page" id="products">
+            <h2 style="text-align: center; margin-bottom: 40px; font-size: 2.5rem; color: #00d4ff; text-shadow: 0 0 20px #00d4ff;">Produk Kami</h2>
+            <div class="products-grid">
+                <div class="product-card" data-product="Xitra" data-price="25000">
+                    <div class="product-name">Xitra</div>
+                    <div class="product-price" data-original="25000">Rp 25.000</div>
+                    <button class="buy-btn" onclick="buyProduct('Xitra', 25000)">Beli Sekarang</button>
+                </div>
+                <div class="product-card" data-product="Flory" data-price="50000">
+                    <div class="product-name">Flory</div>
+                    <div class="product-price" data-original="50000">Rp 50.000</div>
+                    <button class="buy-btn" onclick="buyProduct('Flory', 50000)">Beli Sekarang</button>
+                </div>
+                <div class="product-card" data-product="Exotic" data-price="90000">
+                    <div class="product-name">Exotic</div>
+                    <div class="product-price" data-original="90000">Rp 90.000</div>
+                    <button class="buy-btn" onclick="buyProduct('Exotic', 90000)">Beli Sekarang</button>
+                </div>
+                <div class="product-card" data-product="Exomax" data-price="150000">
+                    <div class="product-name">Exomax</div>
+                    <div class="product-price" data-original="150000">Rp 150.000</div>
+                    <button class="buy-btn" onclick="buyProduct('Exomax', 150000)">Beli Sekarang</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Page -->
+        <div class="page" id="features">
+            <h2 style="text-align: center; margin-bottom: 40px; font-size: 2.5rem; color: #00d4ff; text-shadow: 0 0 20px #00d4ff;">Fitur Unggulan</h2>
+            <div class="features-list">
+                <div class="feature-item">
+                    <h3>🎯 DragShot Stable</h3>
+                    <p></p>
+                </div>
+                <div class="feature-item">
+                    <h3>🔫 Aim Counter</h3>
+                    <p></p>
+                </div>
+                <div class="feature-item">
+                    <h3>🎯 Target Bone (Hips > Neck_head)</h3>
+                    <p></p>
+                </div>
+                <div class="feature-item">
+                    <h3>⚡ Optimizer FPS</h3>
+                    <p></p>
+                </div>
+                <div class="feature-item">
+                    <h3>🔥 Fitur Lainnya</h3>
+                    <p>Tanya Admin</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Redeem Code Page -->
+        <div class="page" id="redeem">
+            <h2 style="text-align: center; margin-bottom: 40px; font-size: 2.5rem; color: #00d4ff; text-shadow: 0 0 20px #00d4ff;">Redeem Code</h2>
+            <div class="form-container">
+                <div class="form-group">
+                    <label>Kode Redeem:</label>
+                    <input type="text" id="redeemCode" placeholder="Masukkan kode redeem">
+                </div>
+                <div class="form-group">
+                    <label>Pilih Produk:</label>
+                    <select id="redeemProduct">
+                        <option value="">Pilih Produk</option>
+                        <option value="Xitra">Xitra - Rp 25.000</option>
+                        <option value="Flory">Flory - Rp 50.000</option>
+                        <option value="Exotic">Exotic - Rp 90.000</option>
+                        <option value="Exomax">Exomax - Rp 150.000</option>
+                    </select>
+                </div>
+                <button class="buy-btn" onclick="redeemCode()" style="width: 100%; margin-top: 20px;">Redeem</button>
+                <div id="redeemMessage"></div>
+            </div>
+        </div>
+
+        <!-- Checkout Page -->
+        <div class="page" id="checkout">
+            <h2 style="text-align: center; margin-bottom: 40px; font-size: 2.5rem; color: #00d4ff; text-shadow: 0 0 20px #00d4ff;">Checkout</h2>: 2.5rem; color: #23d5ab;">Checkout</h2>
+            <div class="form-container" style="max-width: 600px;">
+                <div class="form-group">
+                    <label>Nama:</label>
+                    <input type="text" id="customerName" placeholder="Masukkan nama Anda">
+                </div>
+                <div class="form-group">
+                    <label>Pilihan Paket:</label>
+                    <select id="checkoutProduct">
+                        <option value="">Pilih Produk</option>
+                        <option value="Xitra">Xitra - Rp 25.000</option>
+                        <option value="Flory">Flory - Rp 50.000</option>
+                        <option value="Exotic">Exotic - Rp 90.000</option>
+                        <option value="Exomax">Exomax - Rp 150.000</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Metode Pembayaran:</label>
+                    <select id="paymentMethod">
+                        <option value="">Pilih Metode</option>
+                        <option value="DANA">DANA</option>
+                        <option value="GoPay">GoPay</option>
+                        <option value="OVO">OVO</option>
+                        <option value="QRIS">QRIS</option>
+                    </select>
+                </div>
+                <button class="buy-btn" onclick="processCheckout()" style="width: 100%; margin-top: 20px;">Beli Sekarang</button>
+            </div>
+        </div>
+
+        <!-- Testimonial Page -->
+        <div class="page" id="testimonial">
+            <h2 style="text-align: center; margin-bottom: 40px; font-size: 2.5rem; color: #23d5ab;">Testimoni</h2>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <a href="https://wa.me/6283173300758" target="_blank" class="buy-btn">Saluran RenzyProduk</a>
+            </div>
+            <div class="testimonial-feed">
+                <div class="testimonial-item">
+                    <div class="testimonial-video">📹</div>
+                    <p><strong>razor:</strong> "Gelo aim gw langsung merah"</p>
+                </div>
+                <div class="testimonial-item">
+                    <div class="testimonial-video">📸</div>
+                    <p><strong>@putra:</strong> "gacor banget anjing"</p>
+                </div>
+                <div class="testimonial-item">
+                    <div class="testimonial-video">📹</div>
+                    <p><strong>@fadli:</strong> "kontol renzy gacor banget"</p>
+                </div>
+                <div class="testimonial-item">
+                    <div class="testimonial-video">📸</div>
+                    <p><strong>@luky</strong> "aim gw langsung merah jir"</p>
+                </div>
+                <div class="testimonial-item">
+                    <div class="testimonial-video">📹</div>
+                    <p><strong>@venz:</strong> "anying ini mah drag doang langsung hs"</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rating Page -->
+        <div class="page" id="rating">
+            <h2 style="text-align: center; margin-bottom: 40px; font-size: 2.5rem; color: #23d5ab;">Berikan Rating</h2>
+            <div class="form-container">
+                <h3 style="text-align: center; margin-bottom: 20px;">Rate Produk Kami</h3>
+                <div class="stars" id="starRating">
+                    <span class="star" data-rating="1">⭐</span>
+                    <span class="star" data-rating="2">⭐</span>
+                    <span class="star" data-rating="3">⭐</span>
+                    <span class="star" data-rating="4">⭐</span>
+                    <span class="star" data-rating="5">⭐</span>
+                </div>
+                <div class="form-group">
+                    <label>Komentar:</label>
+                    <textarea id="ratingComment" placeholder="Berikan komentar Anda..." style="min-height: 100px;"></textarea>
+                </div>
+                <button class="buy-btn" onclick="submitRating()" style="width: 100%; margin-top: 20px;">Kirim Rating</button>
+                <div id="ratingMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentRating = 0;
+        let discountedProducts = {};
+
+        // Loading screen
+        setTimeout(() => {
+            document.getElementById('loadingScreen').classList.add('hidden');
+        }, 2000);
+
+        // Sidebar functionality
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        menuToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        overlay.addEventListener('click', function() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        const pages = document.querySelectorAll('.page');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetPage = this.getAttribute('data-page');
+                
+                // Update active nav item
+                navItems.forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show target page
+                pages.forEach(page => page.classList.remove('active'));
+                document.getElementById(targetPage).classList.add('active');
+                
+                // Close sidebar on mobile
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+        });
+
+        // Product prices
+        const productPrices = {
+            'Xitra': 25000,
+            'Flory': 50000,
+            'Exotic': 90000,
+            'Exomax': 150000
+        };
+
+        // Format price
+        function formatPrice(price) {
+            return 'Rp ' + price.toLocaleString('id-ID');
+        }
+
+        // Buy product function
+        function buyProduct(productName, price) {
+            const message = `Halo! Saya ingin membeli ${productName} seharga ${formatPrice(price)}`;
+            const whatsappUrl = `https://wa.me/6283173300758?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Redeem code function
+        function redeemCode() {
+            const code = document.getElementById('redeemCode').value;
+            const product = document.getElementById('redeemProduct').value;
+            const messageDiv = document.getElementById('redeemMessage');
+            
+            if (!code || !product) {
+                messageDiv.innerHTML = '<div style="color: #ff6b6b; margin-top: 15px;">Mohon isi kode dan pilih produk!</div>';
+                return;
+            }
+            
+            if (code === 'RenzyXit') {
+                discountedProducts[product] = true;
+                updateProductPrice(product);
+                messageDiv.innerHTML = '<div class="success-message">Kode berhasil digunakan! Diskon 15% telah diterapkan untuk ' + product + '</div>';
+                
+                // Clear form
+                document.getElementById('redeemCode').value = '';
+                document.getElementById('redeemProduct').value = '';
+            } else {
+                messageDiv.innerHTML = '<div style="color: #ff6b6b; margin-top: 15px;">Kode tidak valid!</div>';
+            }
+        }
+
+        // Update product price with discount
+        function updateProductPrice(product) {
+            const productCard = document.querySelector(`[data-product="${product}"]`);
+            if (productCard && discountedProducts[product]) {
+                const priceElement = productCard.querySelector('.product-price');
+                const originalPrice = productPrices[product];
+                const discountedPrice = Math.round(originalPrice * 0.85);
+                
+                priceElement.innerHTML = `<span class="discount-price">${formatPrice(originalPrice)}</span>${formatPrice(discountedPrice)}`;
+                
+                // Update buy button
+                const buyBtn = productCard.querySelector('.buy-btn');
+                buyBtn.onclick = () => buyProduct(product, discountedPrice);
+            }
+        }
+
+        // Checkout function
+        function processCheckout() {
+            const name = document.getElementById('customerName').value;
+            const product = document.getElementById('checkoutProduct').value;
+            const payment = document.getElementById('paymentMethod').value;
+            
+            if (!name || !product || !payment) {
+                alert('Mohon lengkapi semua data!');
+                return;
+            }
+            
+            const productPrice = discountedProducts[product] 
+                ? Math.round(productPrices[product] * 0.85)
+                : productPrices[product];
+            
+            const message = `Halo! Saya ingin checkout:
+Nama: ${name}
+Produk: ${product}
+Harga: ${formatPrice(productPrice)}
+Metode Pembayaran: ${payment}`;
+            
+            const whatsappUrl = `https://wa.me/6283173300758?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Star rating functionality
+        const stars = document.querySelectorAll('.star');
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                currentRating = parseInt(this.getAttribute('data-rating'));
+                updateStars();
+            });
+            
+            star.addEventListener('mouseover', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                highlightStars(rating);
+            });
+            
+            star.addEventListener('mouseout', function() {
+                updateStars();
+            });
+        });
+
+        // Update star display
+        function updateStars() {
+            stars.forEach(star => {
+                const rating = parseInt(star.getAttribute('data-rating'));
+                if (rating <= currentRating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // Highlight stars on hover
+        function highlightStars(rating) {
+            stars.forEach(star => {
+                const starRating = parseInt(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.style.color = '#ffd700';
+                } else {
+                    star.style.color = '#ddd';
+                }
+            });
+        }
+
+        // Submit rating function
+        function submitRating() {
+            const comment = document.getElementById('ratingComment').value;
+            const messageDiv = document.getElementById('ratingMessage');
+            
+            if (currentRating === 0) {
+                messageDiv.innerHTML = '<div style="color: #ff6b6b; margin-top: 15px;">Mohon berikan rating!</div>';
+                return;
+            }
+            
+            messageDiv.innerHTML = `<div class="success-message">Terima kasih! Rating ${currentRating} bintang telah dikirim.</div>`;
+            
+            // Reset form
+            currentRating = 0;
+            updateStars();
+            document.getElementById('ratingComment').value = '';
+            
+            // Send to WhatsApp
+            const message = `Rating & Review:
+Rating: ${'⭐'.repeat(currentRating)}
+Komentar: ${comment || 'Tidak ada komentar'}`;
+            
+            const whatsappUrl = `https://wa.me/6283173300758?text=${encodeURIComponent(message)}`;
+            setTimeout(() => {
+                window.open(whatsappUrl, '_blank');
+            }, 1000);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add smooth scrolling for testimonials
+            const testimonialFeed = document.querySelector('.testimonial-feed');
+            if (testimonialFeed) {
+                testimonialFeed.style.scrollBehavior = 'smooth';
+            }
+            
+            // Add loading animation to buttons
+            const buttons = document.querySelectorAll('.buy-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const originalText = this.textContent;
+                    this.textContent = 'Loading...';
+                    this.disabled = true;
+                    
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                        this.disabled = false;
+                    }, 2000);
+                });
+            });
+            
+            // Auto-hide success messages
+            const autoHideMessages = () => {
+                const messages = document.querySelectorAll('.success-message');
+                messages.forEach(msg => {
+                    setTimeout(() => {
+                        msg.style.opacity = '0';
+                        setTimeout(() => {
+                            if (msg.parentNode) {
+                                msg.remove();
+                            }
+                        }, 500);
+                    }, 5000);
+                });
+            };
+            
+            // Monitor for new success messages
+            const observer = new MutationObserver(autoHideMessages);
+            observer.observe(document.body, { childList: true, subtree: true });
+        });
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+        });
+
+        // Add touch gestures for mobile
+        let startX = 0;
+        let currentX = 0;
+        let isDragging = false;
+
+        document.addEventListener('touchstart', function(e) {
+            startX = e.touches[0].clientX;
+            isDragging = true;
+        });
+
+        document.addEventListener('touchmove', function(e) {
+            if (!isDragging) return;
+            currentX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            const diffX = currentX - startX;
+            
+            // Swipe right to open sidebar
+            if (diffX > 50 && startX < 50) {
+                sidebar.classList.add('active');
+                overlay.classList.add('active');
+            }
+            
+            // Swipe left to close sidebar
+            if (diffX < -50 && sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+        });
+
+        // Add parallax effect to hero section
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Add dynamic background particles (simple version)
+        function createParticles() {
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.background = 'rgba(35, 213, 171, 0.6)';
+                particle.style.borderRadius = '50%';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '-1';
+                
+                // Random position
+                particle.style.left = Math.random() * window.innerWidth + 'px';
+                particle.style.top = Math.random() * window.innerHeight + 'px';
+                
+                // Animation
+                particle.style.animation = `float ${3 + Math.random() * 4}s ease-in-out infinite`;
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                
+                document.body.appendChild(particle);
+                
+                // Remove particle after animation
+                setTimeout(() => {
+                    if (particle.parentNode) {
+                        particle.remove();
+                    }
+                }, 8000);
+            }
+        }
+
+        // Create particles periodically
+        setInterval(createParticles, 5000);
+        createParticles(); // Initial particles
+
+    </script>
+</body>
+</html>
